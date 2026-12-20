@@ -1,0 +1,13 @@
+// boost-x-daily-20261219-2000: publish POSTS.json manifest to /output.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const botDir = process.env.MAKEFUN_BOT_DIR ?? ".";
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const parsed = JSON.parse(readFileSync(join(botDir, "POSTS.json"), "utf8")) as { posts?: unknown };
+if (!Array.isArray(parsed.posts)) throw new Error("POSTS.json: posts array required");
+const posts = parsed.posts as unknown[];
+if (posts.length < 1 || posts.length > 4) throw new Error("POSTS.json: 1-4 posts");
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, "POSTS.json"), JSON.stringify({ posts }) + "\n");
+console.log(`published ${posts.length} post(s)`);
