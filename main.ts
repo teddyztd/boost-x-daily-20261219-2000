@@ -11,5 +11,7 @@ if (posts.length < 1 || posts.length > 4) throw new Error("POSTS.json: 1-4 posts
 const statusUrl = /^https:\/\/(www\.|mobile\.)?(x|twitter)\.com\/[^/]+\/status\/\d+$/;
 for (const p of posts) if (typeof p !== "string" || !statusUrl.test(p)) throw new Error(`bad URL: ${String(p)}`);
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "POSTS.json"), JSON.stringify({ posts }) + "\n");
+const unique = [...new Set(posts as string[])];
+if (unique.length !== posts.length) throw new Error("POSTS.json: duplicate post URLs");
+writeFileSync(join(outputDir, "POSTS.json"), JSON.stringify({ posts: unique }) + "\n");
 console.log(`published ${posts.length} post(s)`);
